@@ -8,9 +8,20 @@ from models import User
 from security import hash_password
 from routers import auth, jobs, comments
 
+from fastapi.middleware.cors import CORSMiddleware
+
 load_dotenv()
 
 app = FastAPI(title="Water Crew API")
+
+origins = os.getenv("DOMAIN_URL", "http://localhost:5173").split(",")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Content-Type", "x-user-id"],
+)
 
 app.include_router(auth.router)
 app.include_router(jobs.router)
