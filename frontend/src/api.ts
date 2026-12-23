@@ -1,30 +1,36 @@
-const URL = import.meta.env.VITE_API_URL
-export const STORAGE_KEY = "water_crew_user_id"
+import type { User } from "./types.ts";
 
-export async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
-    const userId = localStorage.getItem(STORAGE_KEY)
+const URL = import.meta.env.VITE_API_URL;
+export const STORAGE_KEY = "water_crew_user_id";
 
-    const headers: Record<string, string> = {
-        "Content-Type": "application/json",
-    }
+export async function apiRequest<T>(
+  path: string,
+  options: RequestInit = {},
+): Promise<T> {
+  const storageUser: string | null = localStorage.getItem(STORAGE_KEY);
 
-    if (userId != null) {
-        headers["x-user-id"] = userId
-    }
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
 
-    const mergedOptions: RequestInit = {
-        ...options,
-        headers: {
-            ...headers,
-            ...options.headers
-        }
-    }
+  if (storageUser != null) {
+    const user: User = JSON.parse(storageUser);
+    headers["x-user-id"] = String(user.id);
+  }
 
-    const response = await fetch(`${URL}/${path}`, mergedOptions)
-    const data = await response.json()
-    if (!response.ok) {
-        throw new Error(`${data.detail || "Request failed"}`)
-    }
+  const mergedOptions: RequestInit = {
+    ...options,
+    headers: {
+      ...headers,
+      ...options.headers,
+    },
+  };
 
-    return data as T
+  const response = await fetch(`${URL}/${path}`, mergedOptions);
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(`${data.detail || "Request failed"}`);
+  }
+
+  return data as T;
 }
